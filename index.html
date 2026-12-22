@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>СПАСК — Тренажёр к экзамену: Основы проектирования строительных конструкций</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">СПАСК · IV курс · VII сем.</div>
+        <h1>Основы проектирования строительных конструкций</h1>
+        <p class="subtitle">Офлайн-тренажёр к экзамену • 10 тем • 44 задачи • 30 билетов</p>
+      </div>
+      <div class="header-stats" id="headerStats">
+        <div class="stat-pill">
+          <span class="stat-label">Решено</span>
+          <span class="stat-value" id="statSolved">0</span>
+        </div>
+        <div class="stat-pill stat-pill-good">
+          <span class="stat-label">Точность</span>
+          <span class="stat-value" id="statAccuracy">—</span>
+        </div>
+        <div class="stat-pill stat-pill-warn">
+          <span class="stat-label">Ошибки</span>
+          <span class="stat-value" id="statMistakes">0</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="Разделы тренажёра">
+      <button class="nav-tab active" data-view="dashboard">Обзор</button>
+      <button class="nav-tab" data-view="theory">Тест по теории</button>
+      <button class="nav-tab" data-view="practice">Практикум (44 задачи)</button>
+      <button class="nav-tab" data-view="tickets">Экзамен по билетам (1–30)</button>
+      <button class="nav-tab" data-view="mistakes">Работа над ошибками <span class="badge-count" id="navMistakeCount">0</span></button>
+      <button class="nav-tab" data-view="reference">Справочник и формулы</button>
+    </nav>
+
+    <main class="main-content">
+      <!-- DASHBOARD VIEW -->
+      <section id="view-dashboard" class="view active">
+        <div class="hero-grid">
+          <div class="card hero-card">
+            <h2>Подготовка к экзамену в одном месте</h2>
+            <p>
+              Тренажёр полностью работает без интернета и охватывает весь материал учебного пособия:
+              теоретические вопросы по 10 темам, ловушки экзамена, нормативные источники,
+              все 44 расчётные задачи практикума и все 30 экзаменационных билетов.
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" id="btnQuickTheory">Начать тест по всем темам</button>
+              <button class="btn btn-secondary" id="btnRandomTicket">Вытянуть случайный билет</button>
+              <button class="btn btn-outline" id="btnGoPractice">Решать задачи практикума</button>
+            </div>
+          </div>
+
+          <div class="card progress-card">
+            <h3>Ваш прогресс</h3>
+            <div class="progress-row">
+              <span>Теория (вопросы)</span>
+              <span id="dashTheoryProgress">0 / 0</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="dashTheoryBar"></div></div>
+
+            <div class="progress-row">
+              <span>Практикум (44 задачи)</span>
+              <span id="dashPracticeProgress">0 / 44</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill progress-fill-teal" id="dashPracticeBar"></div></div>
+
+            <div class="progress-row">
+              <span>Сдано билетов</span>
+              <span id="dashTicketsProgress">0 / 30</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill progress-fill-amber" id="dashTicketsBar"></div></div>
+
+            <div class="progress-footer">
+              <button class="btn btn-ghost btn-sm" id="btnResetProgress">Сбросить прогресс</button>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="section-heading">Прогресс по темам пособия</h3>
+        <div class="topics-grid" id="dashboardTopicsGrid"></div>
+      </section>
+
+      <!-- THEORY TEST VIEW -->
+      <section id="view-theory" class="view">
+        <div class="toolbar card">
+          <div class="toolbar-group">
+            <label for="theoryTopicSelect">Тема:</label>
+            <select id="theoryTopicSelect"></select>
+          </div>
+          <div class="toolbar-group">
+            <label for="theoryOrderSelect">Порядок:</label>
+            <select id="theoryOrderSelect">
+              <option value="sequential">По порядку</option>
+              <option value="shuffle">Вперемешку</option>
+              <option value="unsolved">Только нерешённые</option>
+            </select>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-primary btn-sm" id="btnStartTheorySession">Применить / Начать заново</button>
+          </div>
+        </div>
+        <div id="theoryContainer"></div>
+      </section>
+
+      <!-- PRACTICE VIEW -->
+      <section id="view-practice" class="view">
+        <div class="toolbar card">
+          <div class="toolbar-group">
+            <label for="practiceSectionSelect">Раздел:</label>
+            <select id="practiceSectionSelect"></select>
+          </div>
+          <div class="toolbar-group">
+            <label for="practiceModeSelect">Режим ответа:</label>
+            <select id="practiceModeSelect">
+              <option value="input">Ввод числа (как на экзамене)</option>
+              <option value="choice">Выбор из вариантов</option>
+            </select>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-outline btn-sm" id="btnToggleUnitsModal">Таблица перевода единиц</button>
+            <button class="btn btn-primary btn-sm" id="btnStartPracticeSession">Применить</button>
+          </div>
+        </div>
+
+        <div id="unitsInlineCard" class="card units-card hidden">
+          <div class="units-header">
+            <h4>Перевод единиц измерения (стр. 16 пособия)</h4>
+            <button class="btn btn-ghost btn-sm" id="btnCloseUnits">Скрыть</button>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Перевод</th><th>Где применяется</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>1 кН = 1000 Н</strong>; <strong>1 МПа = 1 Н/мм²</strong></td><td>Напряжения в стержнях</td></tr>
+              <tr><td><strong>1 кПа = 1 кН/м²</strong>; <strong>1 МПа = 1000 кПа</strong></td><td>Грунты и давление под подошвой</td></tr>
+              <tr><td><strong>1 см² = 100 мм²</strong>; <strong>1 см³ = 1000 мм³</strong></td><td>Площадь и момент сопротивления</td></tr>
+              <tr><td><strong>1 кН·м = 10⁶ Н·мм</strong>; <strong>1 м = 1000 мм</strong></td><td>Изгиб и деформации</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="practiceContainer"></div>
+      </section>
+
+      <!-- TICKETS VIEW -->
+      <section id="view-tickets" class="view">
+        <div id="ticketsSelectorWrap">
+          <div class="card toolbar">
+            <div>
+              <h3 style="margin:0 0 4px 0;">Экзаменационные билеты (1–30)</h3>
+              <p class="muted" style="margin:0;">Каждый билет составлен точно по «Указателю по билетам» (с. 20): 2 вопроса теории + 2 задачи из практикума.</p>
+            </div>
+            <button class="btn btn-primary" id="btnTicketsRandom">Случайный билет</button>
+          </div>
+          <div class="tickets-grid" id="ticketsGrid"></div>
+        </div>
+        <div id="ticketRunnerWrap" class="hidden"></div>
+      </section>
+
+      <!-- MISTAKES VIEW -->
+      <section id="view-mistakes" class="view">
+        <div id="mistakesContainer"></div>
+      </section>
+
+      <!-- REFERENCE VIEW -->
+      <section id="view-reference" class="view">
+        <div class="toolbar card">
+          <div class="toolbar-group" style="flex:1;">
+            <label for="refSearchInput">Поиск по конспекту:</label>
+            <input type="text" id="refSearchInput" class="text-input" placeholder="Например: прогиб, пучение, свая, СП 22, нетто...">
+          </div>
+        </div>
+        <div id="referenceContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
